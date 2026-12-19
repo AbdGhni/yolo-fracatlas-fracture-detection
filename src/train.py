@@ -11,8 +11,8 @@ ap.add_argument("--imgsz", type=int, default=640)
 ap.add_argument("--batch", type=int, default=16)
 ap.add_argument("--project", default="runs")
 ap.add_argument("--name", default="fracatlas_yolov8s")
-ap.add_argument("--device", default="0")
+ap.add_argument("--device", default="0"); ap.add_argument("--patience", type=int, default=20)
 a = ap.parse_args()
-YOLO(a.model).train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, patience=20, seed=0,
+YOLO(a.model).train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, patience=a.patience, seed=0,
                     project=os.path.abspath(a.project), name=a.name, device=a.device, workers=2, exist_ok=True,
                     fliplr=0.5, flipud=0.0, mosaic=1.0, hsv_h=0.0, hsv_s=0.0)   # radios en niveaux de gris : pas de teinte/saturation
