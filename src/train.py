@@ -1,3 +1,4 @@
+import os
 """Entraîne YOLO sur FracAtlas (détection d'une seule classe : fracture)."""
 import argparse
 from ultralytics import YOLO
@@ -13,5 +14,5 @@ ap.add_argument("--name", default="fracatlas_yolov8s")
 ap.add_argument("--device", default="0")
 a = ap.parse_args()
 YOLO(a.model).train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, patience=20, seed=0,
-                    project=a.project, name=a.name, device=a.device, workers=2, exist_ok=True,
+                    project=os.path.abspath(a.project), name=a.name, device=a.device, workers=2, exist_ok=True,
                     fliplr=0.5, flipud=0.0, mosaic=1.0, hsv_h=0.0, hsv_s=0.0)   # radios en niveaux de gris : pas de teinte/saturation
