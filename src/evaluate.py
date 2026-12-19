@@ -36,7 +36,7 @@ def predict_split(model, root, split, imgsz, device):
     rows = [r for r in csv.DictReader(open(os.path.join(root, "index.csv"))) if r["split"] == split]
     res = []
     paths = [os.path.join(root, "images", split, r["image"]) for r in rows]
-    for r, p in zip(rows, model.predict(paths, imgsz=imgsz, conf=0.001, iou=0.6, device=device, verbose=False, stream=True)):
+    for r, p in zip(rows, model.predict(paths, imgsz=imgsz, conf=0.001, iou=0.6, device=device, verbose=False, stream=True, batch=8)):
         h, w = p.orig_shape
         boxes = [(tuple(b.xyxy[0].tolist()), float(b.conf[0])) for b in p.boxes]
         res.append({"image": r["image"], "y": int(r["fractured"]), "region": r["region"],
