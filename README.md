@@ -21,41 +21,49 @@ C'est un projet d'apprentissage, pas un dispositif médical. L'entraînement est
 ## Méthode
 
 - `src/prepare_data.py` : conversion au format YOLO, tableau `index.csv` (région anatomique, matériel).
-- `src/train.py` : ultralytics YOLOv8s préentraîné COCO, 60 époques, images 640 px, batch 16, graine 0, retournement horizontal, pas de variation de teinte ou de saturation (images en niveaux de gris).
+- `src/train.py` : ultralytics YOLOv8s préentraîné COCO, 60 époques (puis 150 avec `--epochs 150 --patience 25`), images 640 px, batch 16, graine 0, retournement horizontal, pas de variation de teinte ou de saturation (images en niveaux de gris).
 - `src/evaluate.py` : tout est calculé sur le jeu de test, utilisé une seule fois, avec le meilleur point de contrôle choisi sur la validation. Le seuil de décision (0,028) est choisi sur la validation par l'indice de Youden et appliqué tel quel au test.
 - Reproduction : `notebooks/yolo_colab.ipynb` (GPU T4, environ 1 h 10 d'entraînement).
 
-## Résultats (jeu de test, 358 images, une seule exécution)
+## Résultats
 
-Question « y a-t-il une fracture dans l'image ? » (score = confiance maximale des boîtes) :
+Deux entraînements ont été faits, identiques sauf la durée : 60 époques, puis 150 époques avec une patience de 25. Les deux sont rapportés, parce que le second n'a pas donné ce qu'on attendait.
 
-| Mesure | Valeur |
-|---|---|
-| AUROC | 0,924 (IC 95 % bootstrap 0,884 à 0,957) |
-| Sensibilité au seuil choisi | 73,0 % (46 / 63) |
-| Spécificité au seuil choisi | 92,5 % |
+Jeu de test, 358 images dont 63 avec fracture, le seuil étant choisi sur la validation puis appliqué tel quel :
 
-Localisation et détection :
+| Mesure | 60 époques | 150 époques |
+|---|---|---|
+| AUROC au niveau image | 0,924 [0,884–0,957] | 0,863 [0,802–0,919] |
+| Sensibilité au seuil choisi | 73,0 % | 71,4 % |
+| Spécificité | 92,5 % | 90,8 % |
+| Fractures retrouvées à IoU ≥ 0,5 | 52,4 % | 46,0 % |
+| mAP50 (boîtes) | 0,353 | 0,341 |
+| mAP50-95 (boîtes) | 0,153 | 0,139 |
+| Précision / rappel au seuil par défaut | 0,590 / 0,319 | 0,606 / 0,357 |
+| Fausses boîtes par image sans fracture | 0,125 | 0,119 |
 
-| Mesure | Valeur |
-|---|---|
-| Fractures retrouvées avec une boîte à IoU ≥ 0,5 | 52,4 % (33 / 63) |
-| Fausses boîtes par image sans fracture | 0,125 |
-| mAP50 (boîtes) | 0,353 |
-| mAP50-95 (boîtes) | 0,153 |
-| Précision / rappel au seuil de confiance par défaut | 0,590 / 0,319 |
+Sur la validation : AUROC 0,903 puis 0,891, rappel de localisation 58,5 % puis 56,1 %.
 
-Rappel de localisation par région : main 50 % (n = 36), jambe 56 % (n = 25), hanche 50 % (n = 2, trop peu pour conclure).
+![Courbe comparée](results_150epoques/courbe_comparee.png)
 
-Sur la validation, les chiffres sont proches (AUROC 0,903, sensibilité 76,8 %, spécificité 93,2 %), ce qui indique que le seuil ne s'est pas ajusté au hasard sur la validation.
+**Entraîner plus longtemps n'a pas amélioré le modèle, et c'est le résultat le plus intéressant de ce dépôt.** Le raisonnement initial était pourtant raisonnable : à la 60e époque la mAP50 de validation montait encore et l'arrêt anticipé ne s'était pas déclenché, donc le modèle semblait sous-entraîné. Avec 150 époques, la mAP50 de validation monte effectivement de 0,414 à 0,456 (maximum 0,4564 à la 143e époque). Mais rien d'autre ne suit : l'AUROC image du test perd 6 points, le rappel de localisation en perd 6, et la mAP50 du test baisse légèrement.
 
-Courbes d'entraînement : `results/courbes.png`, données dans `results/curve.csv`. Mesures complètes : `results/metrics.json`.
+Deux lectures possibles, et je ne peux pas trancher entre les deux avec ces données :
+
+- **Le bruit domine.** Les intervalles de confiance des deux AUROC se recouvrent largement (0,884–0,957 contre 0,802–0,919). Avec 63 images positives au test, un écart de 6 points n'est pas distinguable du hasard d'échantillonnage. Dans ce cas, la conclusion n'est pas « c'est pire » mais « ce jeu de test ne permet pas de les départager ».
+- **La métrique optimisée n'est pas la bonne.** La mAP50 de validation est ce qu'ultralytics suit pour choisir le meilleur point de contrôle. Elle s'améliore. Ce qui compte en pratique, savoir s'il y a une fracture et où, ne s'améliore pas. C'est un cas d'école de métrique de substitution qui décroche de l'objectif réel.
+
+Le modèle de référence de ce dépôt reste donc celui à 60 époques. Chiffres complets : `results/metrics.json` et `results_150epoques/metrics.json`.
+
+Rappel de localisation par région, à 60 époques : main 50 % (n = 36), jambe 56 % (n = 25), hanche 50 % (n = 2, trop peu pour conclure). À 150 époques : main 50 %, jambe 44 %, hanche 0 %.
+
+Courbes d'entraînement du premier run : `results/courbes.png`, données dans `results/curve.csv`.
 
 ## Limites
 
 - Pas d'identifiant de patient dans FracAtlas. Plusieurs radiographies d'un même patient ou d'une même blessure peuvent se retrouver à la fois dans l'entraînement et dans le test : les chiffres sont probablement optimistes.
-- Le modèle n'a pas convergé : le mAP50 de validation monte encore à l'époque 60 (0,414) et l'arrêt anticipé ne s'est pas déclenché. Un entraînement plus long ferait probablement mieux ; ce dépôt ne le démontre pas.
-- Une seule graine, un seul découpage, pas d'écart-type entre exécutions. L'intervalle de confiance de l'AUROC ne reflète que l'échantillon de test.
+- Un entraînement 2,5 fois plus long n'améliore pas le test (voir plus haut). Ce qui manque n'est donc probablement pas du temps de calcul, mais des données annotées : 574 images avec fracture à l'entraînement, c'est peu pour de la détection.
+- Une seule graine par durée d'entraînement, un seul découpage. L'intervalle de confiance de l'AUROC ne reflète que l'échantillon de test, pas la variabilité entre exécutions, qui n'est pas mesurée ici et qui peut être du même ordre que l'écart observé entre les deux durées.
 - 63 images positives au test : les chiffres par région sont très bruités. Les régions « hanche » et « épaule » sont presque absentes.
 - Les images viennent de trois hôpitaux du Bangladesh. Rien ne dit que le modèle fonctionne sur d'autres appareils ou populations.
 - Moins de la moitié des fractures sont localisées correctement (IoU ≥ 0,5) : le bon AUROC image ne doit pas être lu comme une bonne localisation.

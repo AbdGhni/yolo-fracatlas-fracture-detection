@@ -1,0 +1,66 @@
+{
+ "detection_test": {
+  "mAP50": 0.341,
+  "mAP50_95": 0.1393,
+  "precision": 0.6064,
+  "rappel": 0.3573
+ },
+ "valid": {
+  "images": 466,
+  "avec_fracture": 82,
+  "auroc_image": 0.8914,
+  "seuil": 0.023,
+  "sensibilite_image": 0.7439,
+  "specificite_image": 0.9115,
+  "rappel_localisation_iou50": 0.561
+ },
+ "test": {
+  "images": 358,
+  "avec_fracture": 63,
+  "auroc_image": 0.8626,
+  "auroc_ic95": [
+   0.8021,
+   0.9188
+  ],
+  "seuil": 0.023,
+  "sensibilite_image": 0.7143,
+  "specificite_image": 0.9085,
+  "rappel_localisation_iou50": 0.4603,
+  "boites_fausses_par_image_sans_fracture": 0.1186,
+  "rappel_localisation_par_region": {
+   "hand": {
+    "n": 36,
+    "rappel": 0.5
+   },
+   "hip": {
+    "n": 2,
+    "rappel": 0.0
+   },
+   "leg": {
+    "n": 25,
+    "rappel": 0.44
+   }
+  }
+ },
+ "courbe_val_map50_toutes_les_10_epoques": {
+  "10": 0.0305,
+  "20": 0.0896,
+  "30": 0.1113,
+  "40": 0.1964,
+  "50": 0.2844,
+  "60": 0.3635,
+  "70": 0.3883,
+  "80": 0.4237,
+  "90": 0.3877,
+  "100": 0.4128,
+  "110": 0.3954,
+  "120": 0.4308,
+  "130": 0.4287,
+  "140": 0.4314,
+  "150": 0.4489
+ },
+ "val_map50_max": {
+  "valeur": 0.4564,
+  "epoque": 143
+ }
+}
