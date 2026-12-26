@@ -39,6 +39,9 @@ def main(root, out):
     tot = sum(len(v) for v in ids.values())
     n_tr, n_va = round(len(neg) * len(ids["train"]) / tot), round(len(neg) * len(ids["valid"]) / tot)
     nsplit = {"train": neg[:n_tr], "valid": neg[n_tr:n_tr + n_va], "test": neg[n_tr + n_va:]}
+    # deux radios avec fracture sont aussi rangées dans Non_fractured : on retire ces copies mal étiquetées
+    pos = set(sum(ids.values(), []))
+    nsplit = {s: [n for n in v if n not in pos] for s, v in nsplit.items()}
     meta = {r["image_id"]: r for r in csv.DictReader(open(os.path.join(fa, "dataset.csv")))}
     rows = []
     for s in ("train", "valid", "test"):

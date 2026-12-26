@@ -7,7 +7,8 @@ C'est un projet d'apprentissage, pas un dispositif médical. L'entraînement est
 ## Données
 
 - FracAtlas (Abedeen et al., 2023, Scientific Data), 4 083 radiographies, licence CC BY 4.0. Source : https://figshare.com/articles/dataset/The_dataset/22363012
-- 717 images montrent une fracture et ont des boîtes annotées, 3 364 n'en montrent pas.
+- 719 images montrent une fracture et ont des boîtes annotées, 3 364 n'en montrent pas.
+- **Défaut trouvé après publication :** deux radios avec fracture du jeu de test (IMG0003375, IMG0003376) sont aussi rangées dans le dossier « sans fracture » du jeu d'origine. Dans les résultats ci-dessous, elles étaient donc aussi présentes, mal étiquetées, dans l'entraînement et la validation. `src/prepare_data.py` les retire désormais ; un réentraînement sur trois graines est en cours (`protocole_graines.md`).
 - La répartition officielle (574 / 82 / 63) ne concerne que les images avec fracture. Les 3 364 images sans fracture sont réparties avec les mêmes proportions (graine 0) : 2 687 / 384 / 295.
 
 | Jeu | Avec fracture | Sans fracture | Total |
@@ -22,7 +23,7 @@ C'est un projet d'apprentissage, pas un dispositif médical. L'entraînement est
 
 - `src/prepare_data.py` : conversion au format YOLO, tableau `index.csv` (région anatomique, matériel).
 - `src/train.py` : ultralytics YOLOv8s préentraîné COCO, 60 époques (puis 150 avec `--epochs 150 --patience 25`), images 640 px, batch 16, graine 0, retournement horizontal, pas de variation de teinte ou de saturation (images en niveaux de gris).
-- `src/evaluate.py` : tout est calculé sur le jeu de test, utilisé une seule fois, avec le meilleur point de contrôle choisi sur la validation. Le seuil de décision (0,028) est choisi sur la validation par l'indice de Youden et appliqué tel quel au test.
+- `src/evaluate.py` : tout est calculé sur le jeu de test, utilisé une fois par modèle, avec le meilleur point de contrôle choisi sur la validation. Le seuil de décision (0,028) est choisi sur la validation par l'indice de Youden et appliqué tel quel au test.
 - Reproduction : `notebooks/yolo_colab.ipynb` (GPU T4, environ 1 h 10 d'entraînement).
 
 ## Résultats
@@ -36,10 +37,10 @@ Jeu de test, 358 images dont 63 avec fracture, le seuil étant choisi sur la val
 | AUROC au niveau image | 0,924 [0,884–0,957] | 0,863 [0,802–0,919] |
 | Sensibilité au seuil choisi | 73,0 % | 71,4 % |
 | Spécificité | 92,5 % | 90,8 % |
-| Fractures retrouvées à IoU ≥ 0,5 | 52,4 % | 46,0 % |
+| Images avec au moins une fracture localisée (IoU ≥ 0,5) | 52,4 % | 46,0 % |
 | mAP50 (boîtes) | 0,353 | 0,341 |
 | mAP50-95 (boîtes) | 0,153 | 0,139 |
-| Précision / rappel au seuil par défaut | 0,590 / 0,319 | 0,606 / 0,357 |
+| Précision / rappel au F1 maximal (sur le test) | 0,590 / 0,319 | 0,606 / 0,357 |
 | Fausses boîtes par image sans fracture | 0,125 | 0,119 |
 
 Sur la validation : AUROC 0,903 puis 0,891, rappel de localisation 58,5 % puis 56,1 %.
@@ -51,7 +52,7 @@ Sur la validation : AUROC 0,903 puis 0,891, rappel de localisation 58,5 % puis 5
 Deux lectures possibles, et je ne peux pas trancher entre les deux avec ces données :
 
 - **Le bruit domine.** Les intervalles de confiance des deux AUROC se recouvrent largement (0,884–0,957 contre 0,802–0,919). Avec 63 images positives au test, un écart de 6 points n'est pas distinguable du hasard d'échantillonnage. Dans ce cas, la conclusion n'est pas « c'est pire » mais « ce jeu de test ne permet pas de les départager ».
-- **La métrique optimisée n'est pas la bonne.** La mAP50 de validation est ce qu'ultralytics suit pour choisir le meilleur point de contrôle. Elle s'améliore. Ce qui compte en pratique, savoir s'il y a une fracture et où, ne s'améliore pas. C'est un cas d'école de métrique de substitution qui décroche de l'objectif réel.
+- **La métrique optimisée n'est pas la bonne.** ultralytics choisit le meilleur point de contrôle sur une mAP de validation (mAP50-95 dans la version 8.4.248 ; la version du premier entraînement n'a pas été notée). Cette famille de mesures s'améliore. Ce qui compte en pratique, savoir s'il y a une fracture et où, ne s'améliore pas. C'est un cas d'école de métrique de substitution qui décroche de l'objectif réel.
 
 Le modèle de référence de ce dépôt reste donc celui à 60 époques. Chiffres complets : `results/metrics.json` et `results_150epoques/metrics.json`.
 
@@ -66,7 +67,7 @@ Courbes d'entraînement du premier run : `results/courbes.png`, données dans `r
 - Une seule graine par durée d'entraînement, un seul découpage. L'intervalle de confiance de l'AUROC ne reflète que l'échantillon de test, pas la variabilité entre exécutions, qui n'est pas mesurée ici et qui peut être du même ordre que l'écart observé entre les deux durées.
 - 63 images positives au test : les chiffres par région sont très bruités. Les régions « hanche » et « épaule » sont presque absentes.
 - Les images viennent de trois hôpitaux du Bangladesh. Rien ne dit que le modèle fonctionne sur d'autres appareils ou populations.
-- Moins de la moitié des fractures sont localisées correctement (IoU ≥ 0,5) : le bon AUROC image ne doit pas être lu comme une bonne localisation.
+- Dans 52,4 % des images avec fracture (33 sur 63), au moins une fracture est localisée (IoU ≥ 0,5) ; dans près de la moitié, aucune ne l'est : le bon AUROC image ne doit pas être lu comme une bonne localisation.
 - Les images sans fracture ne sont pas des images « normales » au sens clinique : elles peuvent présenter d'autres lésions ou du matériel (plâtre, implants).
 
 ## Licences
