@@ -1,0 +1,64 @@
+{
+ "graine": 2,
+ "carte": "Tesla T4",
+ "ultralytics": "8.4.248",
+ "torch": "2.14.1+cu130",
+ "detection_test": {
+  "mAP50": 0.32728374052306103,
+  "mAP50_95": 0.12127759446251396,
+  "precision": 0.5729780788471103,
+  "rappel": 0.3333333333333333
+ },
+ "valid": {
+  "images": 465,
+  "avec_fracture": 82,
+  "auroc_image": 0.8851493345220658,
+  "auroc_ic95": [
+   0.831166815666241,
+   0.9305992304759374
+  ],
+  "seuil": 0.041,
+  "sensibilite_image": 0.6951219512195121,
+  "specificite_image": 0.9503916449086162,
+  "rappel_localisation_iou50": 0.573170731707317,
+  "rappel_localisation_par_region": {
+   "hand": {
+    "n": 49,
+    "rappel": 0.6530612244897959
+   },
+   "leg": {
+    "n": 33,
+    "rappel": 0.45454545454545453
+   }
+  },
+  "boites_fausses_par_image_sans_fracture": 0.06788511749347259
+ },
+ "test": {
+  "images": 358,
+  "avec_fracture": 63,
+  "auroc_image": 0.9008340059187516,
+  "auroc_ic95": [
+   0.8555796466352054,
+   0.9401009319827324
+  ],
+  "seuil": 0.041,
+  "sensibilite_image": 0.6190476190476191,
+  "specificite_image": 0.9423728813559322,
+  "rappel_localisation_iou50": 0.47619047619047616,
+  "rappel_localisation_par_region": {
+   "hand": {
+    "n": 36,
+    "rappel": 0.4722222222222222
+   },
+   "hip": {
+    "n": 2,
+    "rappel": 0.0
+   },
+   "leg": {
+    "n": 25,
+    "rappel": 0.52
+   }
+  },
+  "boites_fausses_par_image_sans_fracture": 0.0711864406779661
+ }
+}

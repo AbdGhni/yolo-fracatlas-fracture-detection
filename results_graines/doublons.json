@@ -1,0 +1,101 @@
+{
+ "groupes": 79,
+ "images": 163,
+ "groupes_a_cheval": 33,
+ "test_avec_copie_ailleurs": [
+  "IMG0000004.jpg",
+  "IMG0000006.jpg",
+  "IMG0002709.jpg",
+  "IMG0002796.jpg",
+  "IMG0002868.jpg",
+  "IMG0002875.jpg",
+  "IMG0002922.jpg",
+  "IMG0002956.jpg",
+  "IMG0003045.jpg",
+  "IMG0003064.jpg",
+  "IMG0004059.jpg",
+  "IMG0004161.jpg",
+  "IMG0004214.jpg",
+  "IMG0004243.jpg",
+  "IMG0004264.jpg"
+ ],
+ "dont_avec_fracture": 0,
+ "copie_dans_train": 11,
+ "etiquettes_contradictoires": [
+  [
+   [
+    "test",
+    "IMG0004243.jpg",
+    0
+   ],
+   [
+    "train",
+    "IMG0002886.jpg",
+    1
+   ]
+  ],
+  [
+   [
+    "train",
+    "IMG0002998.jpg",
+    1
+   ],
+   [
+    "train",
+    "IMG0004280.jpg",
+    0
+   ]
+  ],
+  [
+   [
+    "train",
+    "IMG0003034.jpg",
+    1
+   ],
+   [
+    "train",
+    "IMG0004314.jpg",
+    0
+   ],
+   [
+    "train",
+    "IMG0004341.jpg",
+    0
+   ]
+  ]
+ ],
+ "auroc_test": {
+  "graine0": {
+   "publiee": 0.921,
+   "sans_les_copies": 0.9265,
+   "sensibilite_au_seuil_0.010": 0.8413
+  },
+  "graine1": {
+   "publiee": 0.9029,
+   "sans_les_copies": 0.9056,
+   "sensibilite_au_seuil_0.010": 0.8413
+  },
+  "graine2": {
+   "publiee": 0.9008,
+   "sans_les_copies": 0.9037,
+   "sensibilite_au_seuil_0.010": 0.8413
+  }
+ },
+ "accord_graines": {
+  "0-1": {
+   "toutes": 0.69,
+   "avec_fracture": 0.848,
+   "sans_fracture": 0.533
+  },
+  "0-2": {
+   "toutes": 0.658,
+   "avec_fracture": 0.869,
+   "sans_fracture": 0.473
+  },
+  "1-2": {
+   "toutes": 0.678,
+   "avec_fracture": 0.851,
+   "sans_fracture": 0.522
+  }
+ }
+}

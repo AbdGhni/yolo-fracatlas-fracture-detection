@@ -1,0 +1,23 @@
+{
+ "graine0": {
+  "images_avec_fracture": 63,
+  "localisees_par_une_boite_au_moins": 33,
+  "localisees_par_la_boite_la_plus_sure": 28,
+  "boites_par_image_localisee_mediane": 2.0,
+  "boites_par_image_localisee_max": 14
+ },
+ "graine1": {
+  "images_avec_fracture": 63,
+  "localisees_par_une_boite_au_moins": 37,
+  "localisees_par_la_boite_la_plus_sure": 31,
+  "boites_par_image_localisee_mediane": 3.0,
+  "boites_par_image_localisee_max": 18
+ },
+ "graine2": {
+  "images_avec_fracture": 63,
+  "localisees_par_une_boite_au_moins": 30,
+  "localisees_par_la_boite_la_plus_sure": 27,
+  "boites_par_image_localisee_mediane": 2.0,
+  "boites_par_image_localisee_max": 12
+ }
+}
